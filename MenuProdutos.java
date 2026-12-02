@@ -11,7 +11,8 @@ public class MenuProdutos {
         do {
             System.out.println();
             System.out.println("=== PRODUTOS == EMPRESA A ===");
-            System.out.println("1-Cadastrar  2-Listar  3-Alterar  4-Excluir  0-Sair");
+            System.out.println("1-Cadastrar  2-Listar  3-Alterar  4-Excluir");
+            System.out.println("5-Buscar código  6-Estoque baixo  7-Valor estoque  8-Pesquisar descrição  0-Sair");
             opcao = lerInteiro("Opção: ");
 
             try {
@@ -20,6 +21,10 @@ public class MenuProdutos {
                     case 2 -> listar();
                     case 3 -> alterar();
                     case 4 -> excluir();
+                    case 5 -> buscarCodigo();
+                    case 6 -> estoqueBaixo();
+                    case 7 -> valorEstoque();
+                    case 8 -> pesquisarDescricao();
                     case 0 -> System.out.println("Fim do programa.");
                     default -> System.out.println("Opção inválida.");
                 }
@@ -113,4 +118,45 @@ public class MenuProdutos {
             }
         }
     }
+    private static void buscarCodigo() throws SQLException {
+        String codigo = lerTexto("Código do produto: ");
+        Produto p = dao.buscarPorCodigo(codigo);
+        if (p == null) {
+            System.out.println("Produto não encontrado.");
+        } else {
+            System.out.printf("%s - %s | R$ %.2f | Estoque: %d%n",
+                    p.getCodigo(), p.getDescricao(), p.getPreco(), p.getEstoque());
+        }
+    }
+
+    private static void estoqueBaixo() throws SQLException {
+        int limite = lerInteiro("Limite de estoque: ");
+        List<Produto> produtos = dao.listarEstoqueBaixo(limite);
+        if (produtos.isEmpty()) {
+            System.out.println("Nenhum produto abaixo do limite.");
+            return;
+        }
+        for (Produto p : produtos) {
+            System.out.printf("%s - %s | Estoque: %d%n",
+                    p.getCodigo(), p.getDescricao(), p.getEstoque());
+        }
+    }
+
+    private static void valorEstoque() throws SQLException {
+        System.out.printf("Valor total do estoque: R$ %.2f%n", dao.valorTotalEstoque());
+    }
+
+    private static void pesquisarDescricao() throws SQLException {
+        String trecho = lerTexto("Trecho da descrição: ");
+        List<Produto> produtos = dao.buscarPorDescricao(trecho);
+        if (produtos.isEmpty()) {
+            System.out.println("Nenhum produto encontrado.");
+            return;
+        }
+        for (Produto p : produtos) {
+            System.out.printf("%s - %s | R$ %.2f | Estoque: %d%n",
+                    p.getCodigo(), p.getDescricao(), p.getPreco(), p.getEstoque());
+        }
+    }
+
 }
