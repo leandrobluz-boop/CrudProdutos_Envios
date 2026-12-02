@@ -5,7 +5,7 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 
 public class TelaProdutos extends JFrame {
-    private final JLabel lblTitulo = new JLabel("Cadastro de Produtos — Empresa A");
+    private final JLabel lblTitulo = new JLabel("Cadastro de Produtos - Empresa A");
     private final JLabel lblCodigo = new JLabel("Código:");
     private final JTextField txtCodigo = new JTextField();
     private final JLabel lblDescricao = new JLabel("Descrição:");
