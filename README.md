@@ -16,4 +16,4 @@ O sistema cadastra, lista, altera e exclui produtos (Código, descrição, preç
 
 ## Autor
 
-Leandro Bastos da Luz - (https://github.com/leandrobluz-boop/CrudProdutos_Envios)
+Leandro Bastos da Luz - (https://github.com/leandrobluz-boop) (https://github.com/leandrobluz-boop/CrudProdutos_Envios)
