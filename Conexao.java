@@ -1,13 +1,22 @@
+import java.io.FileInputStream;
+import java.io.IOException;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
-
+import java.util.Properties;
 public class Conexao {
-    private static final String URL = "jdbc:mysql://localhost:3306/empresa_a";
-    private static final String USUARIO = "root";
-    private static final String SENHA = "root";
-
-    public static Connection getConexao() throws SQLException {
-        return DriverManager.getConnection(URL, USUARIO, SENHA);
-    }
+ // Abre uma conexão usando os dados do arquivo db.properties
+ public static Connection getConexao() throws SQLException {
+ Properties config = new Properties();
+ try (FileInputStream arquivo = new FileInputStream("db.properties")) {
+ config.load(arquivo);
+ } catch (IOException e) {
+ throw new SQLException(
+ "Arquivo db.properties não encontrado na pasta do projeto.");
+ }
+ return DriverManager.getConnection(
+ config.getProperty("url"),
+ config.getProperty("usuario"),
+ config.getProperty("senha"));
+ }
 }
