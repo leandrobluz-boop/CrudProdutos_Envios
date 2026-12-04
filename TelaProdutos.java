@@ -4,7 +4,9 @@ import java.util.List;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 
+// Tela gráfica responsável pelo cadastro de produtos.
 public class TelaProdutos extends JFrame {
+    // Componentes do formulário e dos comandos.
     private final JLabel lblTitulo = new JLabel("Cadastro de Produtos - Empresa A");
     private final JLabel lblCodigo = new JLabel("Código:");
     private final JTextField txtCodigo = new JTextField();
@@ -19,6 +21,7 @@ public class TelaProdutos extends JFrame {
     private final JButton btnExcluir = new JButton("Excluir");
     private final JButton btnLimpar = new JButton("Limpar");
 
+    // Modelo e tabela usados para listar os produtos.
     private final String[] colunas = {"ID", "Código", "Descrição", "Preço", "Estoque"};
     private final DefaultTableModel modelo = new DefaultTableModel(colunas, 0) {
         @Override
@@ -31,6 +34,7 @@ public class TelaProdutos extends JFrame {
     private final ProdutoDAO dao = new ProdutoDAO();
     private int idSelecionado = 0;
 
+    // Configura a janela, seus componentes e os eventos.
     public TelaProdutos() {
         setTitle("Cadastro de Produtos");
         setSize(640, 430);
@@ -38,6 +42,7 @@ public class TelaProdutos extends JFrame {
         setLocationRelativeTo(null);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
 
+        // Define o tamanho e a posição dos componentes.
         lblTitulo.setFont(new Font("SansSerif", Font.BOLD, 16));
         lblTitulo.setBounds(20, 15, 590, 25);
         lblCodigo.setBounds(20, 55, 90, 25);
@@ -54,16 +59,19 @@ public class TelaProdutos extends JFrame {
         btnLimpar.setBounds(350, 130, 100, 30);
         rolagem.setBounds(20, 175, 580, 185);
 
+        // Adiciona os componentes à janela.
         add(lblTitulo); add(lblCodigo); add(txtCodigo); add(lblDescricao); add(txtDescricao);
         add(lblPreco); add(txtPreco); add(lblEstoque); add(txtEstoque);
         add(btnSalvar); add(btnAlterar); add(btnExcluir); add(btnLimpar); add(rolagem);
 
+        // Ajusta a largura das colunas da tabela.
         tabela.getColumnModel().getColumn(0).setPreferredWidth(40);
         tabela.getColumnModel().getColumn(1).setPreferredWidth(80);
         tabela.getColumnModel().getColumn(2).setPreferredWidth(270);
         tabela.getColumnModel().getColumn(3).setPreferredWidth(80);
         tabela.getColumnModel().getColumn(4).setPreferredWidth(70);
 
+        // Associa os comandos aos métodos correspondentes.
         btnSalvar.addActionListener(e -> salvar());
         btnAlterar.addActionListener(e -> alterar());
         btnExcluir.addActionListener(e -> excluir());
@@ -74,6 +82,7 @@ public class TelaProdutos extends JFrame {
         carregarTabela();
     }
 
+    // Recarrega os produtos existentes na tabela.
     private void carregarTabela() {
         try {
             modelo.setRowCount(0);
@@ -89,6 +98,7 @@ public class TelaProdutos extends JFrame {
         }
     }
 
+    // Copia os dados da linha selecionada para os campos do formulário.
     private void selecionar() {
         int linha = tabela.getSelectedRow();
         if (linha >= 0) {
@@ -101,11 +111,12 @@ public class TelaProdutos extends JFrame {
         }
     }
 
+    // Valida os campos e cria o objeto Produto correspondente.
     private Produto lerCampos() {
         String codigo = txtCodigo.getText().trim();
         String descricao = txtDescricao.getText().trim();
         try {
-            double preco = Double.parseDouble(txtPreco.getText().trim().replace(",", "."));
+            double preco = Double.parseDouble(txtPreco.getText().trim().replace(" ,", "."));
             int estoque = Integer.parseInt(txtEstoque.getText().trim());
             if (codigo.isEmpty() || codigo.length() > 10 || descricao.isEmpty()
                     || descricao.length() > 100 || preco < 0 || estoque < 0) {
@@ -120,6 +131,7 @@ public class TelaProdutos extends JFrame {
         }
     }
 
+    // Insere um novo produto no banco de dados.
     private void salvar() {
         if (idSelecionado != 0) {
             JOptionPane.showMessageDialog(this, "Clique em Limpar antes de cadastrar um novo produto.");
@@ -136,6 +148,7 @@ public class TelaProdutos extends JFrame {
         }
     }
 
+    // Atualiza os dados do produto selecionado.
     private void alterar() {
         if (idSelecionado == 0) {
             JOptionPane.showMessageDialog(this, "Selecione um produto na tabela.");
@@ -152,6 +165,7 @@ public class TelaProdutos extends JFrame {
         }
     }
 
+    // Solicita confirmação e exclui o produto selecionado.
     private void excluir() {
         if (idSelecionado == 0) {
             JOptionPane.showMessageDialog(this, "Selecione um produto na tabela.");
@@ -170,6 +184,7 @@ public class TelaProdutos extends JFrame {
         }
     }
 
+    // Limpa o formulário e prepara a tela para um novo cadastro.
     private void limpar() {
         idSelecionado = 0;
         txtCodigo.setEditable(true);
@@ -181,10 +196,12 @@ public class TelaProdutos extends JFrame {
         txtCodigo.requestFocus();
     }
 
+    // Exibe mensagens de erro relacionadas ao banco de dados.
     private void mostrarErro(SQLException e) {
         JOptionPane.showMessageDialog(this, "Erro no banco de dados:\n" + e.getMessage());
     }
 
+    // Inicia a interface gráfica da aplicação.
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> new TelaProdutos().setVisible(true));
     }

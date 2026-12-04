@@ -5,7 +5,11 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Classe responsável pelas operações de acesso aos dados da tabela produto.
+ */
 public class ProdutoDAO {
+    /** Insere um novo produto no banco de dados. */
     public void inserir(Produto p) throws SQLException {
         String sql = "INSERT INTO produto (codigo, descricao, preco, estoque) VALUES (?, ?, ?, ?)";
         try (Connection con = Conexao.getConexao();
@@ -18,6 +22,7 @@ public class ProdutoDAO {
         }
     }
 
+    /** Retorna todos os produtos ordenados pelo código. */
     public List<Produto> listar() throws SQLException {
         List<Produto> lista = new ArrayList<>();
         String sql = "SELECT id, codigo, descricao, preco, estoque FROM produto ORDER BY codigo";
@@ -38,6 +43,7 @@ public class ProdutoDAO {
         return lista;
     }
 
+    /** Atualiza os dados de um produto existente e retorna o número de linhas afetadas. */
     public int atualizar(Produto p) throws SQLException {
         String sql = "UPDATE produto SET descricao = ?, preco = ?, estoque = ? WHERE id = ?";
         try (Connection con = Conexao.getConexao();
@@ -50,6 +56,7 @@ public class ProdutoDAO {
         }
     }
 
+    /** Remove um produto pelo identificador e retorna o número de linhas excluídas. */
     public int excluir(int id) throws SQLException {
         String sql = "DELETE FROM produto WHERE id = ?";
         try (Connection con = Conexao.getConexao();
@@ -58,6 +65,8 @@ public class ProdutoDAO {
             return ps.executeUpdate();
         }
     }
+
+    /** Busca e retorna um produto pelo seu código, ou null quando não encontrado. */
     public Produto buscarPorCodigo(String codigo) throws SQLException {
         String sql = "SELECT id, codigo, descricao, preco, estoque FROM produto WHERE codigo = ?";
         try (Connection con = Conexao.getConexao();
@@ -73,6 +82,7 @@ public class ProdutoDAO {
         return null;
     }
 
+    /** Lista os produtos cujo estoque seja inferior ao limite informado. */
     public List<Produto> listarEstoqueBaixo(int limite) throws SQLException {
         List<Produto> lista = new ArrayList<>();
         String sql = "SELECT id, codigo, descricao, preco, estoque FROM produto "
@@ -90,6 +100,7 @@ public class ProdutoDAO {
         return lista;
     }
 
+    /** Calcula o valor total do estoque multiplicando preço pela quantidade disponível. */
     public double valorTotalEstoque() throws SQLException {
         String sql = "SELECT SUM(preco * estoque) AS total FROM produto";
         try (Connection con = Conexao.getConexao();
@@ -100,12 +111,14 @@ public class ProdutoDAO {
         return 0;
     }
 
+    /** Busca produtos cuja descrição contenha o trecho informado. */
     public List<Produto> buscarPorDescricao(String trecho) throws SQLException {
         List<Produto> lista = new ArrayList<>();
         String sql = "SELECT id, codigo, descricao, preco, estoque FROM produto "
                 + "WHERE descricao LIKE ? ORDER BY codigo";
         try (Connection con = Conexao.getConexao();
              PreparedStatement ps = con.prepareStatement(sql)) {
+            // Os caracteres % permitem localizar o trecho em qualquer parte da descrição.
             ps.setString(1, "%" + trecho + "%");
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
