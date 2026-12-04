@@ -3,11 +3,14 @@ import java.util.List;
 import java.util.Scanner;
 
 public class MenuProdutos {
+    // Ferramenta para ler o que o usuário digita no teclado
     private static final Scanner teclado = new Scanner(System.in);
+    // Objeto responsável por acessar e manipular os dados no banco
     private static final ProdutoDAO dao = new ProdutoDAO();
 
     public static void main(String[] args) {
         int opcao;
+        // Loop que mantém o menu rodando até o usuário digitar 0 (Sair)
         do {
             System.out.println();
             System.out.println("=== PRODUTOS == EMPRESA A ===");
@@ -16,6 +19,7 @@ public class MenuProdutos {
             opcao = lerInteiro("Opção: ");
 
             try {
+                // Executa a ação correspondente à opção escolhida
                 switch (opcao) {
                     case 1 -> cadastrar();
                     case 2 -> listar();
@@ -29,11 +33,13 @@ public class MenuProdutos {
                     default -> System.out.println("Opção inválida.");
                 }
             } catch (SQLException e) {
+                // Captura e exibe erros de conexão ou consulta no banco de dados
                 System.out.println("Erro no banco de dados: " + e.getMessage());
             }
         } while (opcao != 0);
     }
 
+    // Pede os dados, valida e salva um novo produto no banco
     private static void cadastrar() throws SQLException {
         String codigo = lerTexto("Código: ");
         String descricao = lerTexto("Descrição: ");
@@ -45,6 +51,7 @@ public class MenuProdutos {
         System.out.println("Produto cadastrado!");
     }
 
+    // Busca todos os produtos no banco e exibe em formato de tabela
     private static void listar() throws SQLException {
         List<Produto> produtos = dao.listar();
         System.out.printf("%-4s %-9s %-28s %10s %8s%n",
@@ -56,6 +63,7 @@ public class MenuProdutos {
         System.out.println(produtos.size() + " produto(s).");
     }
 
+    // Atualiza descrição, preço e estoque de um produto existente pelo ID
     private static void alterar() throws SQLException {
         int id = lerInteiro("ID do produto: ");
         String descricao = lerTexto("Nova descrição: ");
@@ -71,6 +79,7 @@ public class MenuProdutos {
         else System.out.println("Nenhum produto com o ID " + id + ".");
     }
 
+    // Remove um produto pelo ID após pedir confirmação ao usuário
     private static void excluir() throws SQLException {
         int id = lerInteiro("ID do produto: ");
         String resposta = lerTexto("Confirma a exclusão (S/N)? ");
@@ -80,6 +89,7 @@ public class MenuProdutos {
         }
     }
 
+    // Verifica se os dados digitados respeitam o tamanho e os valores permitidos
     private static boolean validar(String codigo, String descricao, double preco, int estoque) {
         if (codigo.isBlank() || codigo.length() > 10 || descricao.isBlank()
                 || descricao.length() > 100 || preco < 0 || estoque < 0) {
@@ -89,11 +99,13 @@ public class MenuProdutos {
         return true;
     }
 
+    // Mostra uma pergunta e lê o texto digitado, removendo espaços extras nas pontas
     private static String lerTexto(String pergunta) {
         System.out.print(pergunta);
         return teclado.nextLine().trim();
     }
 
+    // Garante que o usuário digite um número inteiro válido (repete se digitar letras)
     private static int lerInteiro(String pergunta) {
         while (true) {
             try {
@@ -104,6 +116,7 @@ public class MenuProdutos {
         }
     }
 
+    // Garante que o usuário digite um número decimal válido e não negativo (aceita vírgula ou ponto)
     private static double lerDecimal(String pergunta) {
         while (true) {
             try {
@@ -118,6 +131,8 @@ public class MenuProdutos {
             }
         }
     }
+
+    // Procura um produto específico pelo seu código
     private static void buscarCodigo() throws SQLException {
         String codigo = lerTexto("Código do produto: ");
         Produto p = dao.buscarPorCodigo(codigo);
@@ -129,6 +144,7 @@ public class MenuProdutos {
         }
     }
 
+    // Lista apenas os produtos com quantidade abaixo do limite informado
     private static void estoqueBaixo() throws SQLException {
         int limite = lerInteiro("Limite de estoque: ");
         List<Produto> produtos = dao.listarEstoqueBaixo(limite);
@@ -142,10 +158,12 @@ public class MenuProdutos {
         }
     }
 
+    // Calcula e exibe o valor financeiro total de todos os produtos em estoque
     private static void valorEstoque() throws SQLException {
         System.out.printf("Valor total do estoque: R$ %.2f%n", dao.valorTotalEstoque());
     }
 
+    // Busca produtos que contenham uma palavra ou trecho na descrição
     private static void pesquisarDescricao() throws SQLException {
         String trecho = lerTexto("Trecho da descrição: ");
         List<Produto> produtos = dao.buscarPorDescricao(trecho);
@@ -158,5 +176,4 @@ public class MenuProdutos {
                     p.getCodigo(), p.getDescricao(), p.getPreco(), p.getEstoque());
         }
     }
-
 }
